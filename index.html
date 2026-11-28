@@ -222,6 +222,7 @@
     {v:'2',t:'เฉย ๆ'},{v:'1',t:'ไม่พอใจ'},{v:'N/A',t:'ไม่สามารถประเมินได้'}
   ];
   let currentStep = 0, settings = null, sending = false;
+  let pendingSubmission = null, sendAttempt = 0, sendTimer = null;
   const totalSteps = 7;
 
   function init() {
@@ -400,43 +401,88 @@
   }
 
   function confirmSubmit() {
-    const data=collectData();
+    // เก็บข้อมูลชุดเดิมไว้ เพื่อใช้ requestId เดิมหากต้องลองส่งซ้ำ
+    pendingSubmission = collectData();
+    const data = pendingSubmission;
     const ratingLabels=questions.map((q,i)=>`<div class="flex justify-between gap-3 text-left py-1 border-b border-slate-100"><span>${i+1}. ${q}</span><b class="shrink-0">${data.ratings['q'+(i+1)]==='N/A'?'N/A':data.ratings['q'+(i+1)]+' คะแนน'}</b></div>`).join('');
     Swal.fire({
       title:'ตรวจสอบแบบประเมิน',
       html:`<div class="text-sm text-left"><p class="mb-2">หน่วยงาน: <b>${escapeHtml(data.serviceUnit)}</b></p><p class="font-medium mb-1">คะแนนความพึงพอใจ</p>${ratingLabels}<p class="mt-3 text-slate-500 text-xs">กรุณาตรวจสอบคำตอบก่อนยืนยันส่งแบบประเมิน</p></div>`,
       icon:'question',showCancelButton:true,confirmButtonText:'ยืนยันส่งแบบประเมิน',cancelButtonText:'กลับไปแก้ไข',
       confirmButtonColor:'#00897B',reverseButtons:true
-    }).then(result=>{if(result.isConfirmed)sendData(data)});
+    }).then(result=>{if(result.isConfirmed)sendData(pendingSubmission)});
   }
 
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+  function finishSuccess(res) {
+    sending=false;
+    clearTimeout(sendTimer);
+    $('#reviewBtn').disabled=false;
+    pendingSubmission=null;
+    Swal.close();
+    $('#formShell').classList.add('hidden-step');
+    $('#successResponseId').textContent=res.responseId||'-';
+    $('#success').classList.remove('hidden-step');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(window.lucide)lucide.createIcons();
+  }
+
   function sendData(data) {
     if(sending)return;
+    if(typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.submitResponse !== 'function'){
+      Swal.fire({icon:'error',title:'ไม่สามารถเชื่อมต่อระบบบันทึก',text:'กรุณาเปิดแบบประเมินจาก URL ของ Google Apps Script ที่ลงท้ายด้วย /exec แล้วลองใหม่',confirmButtonColor:'#00897B'});
+      return;
+    }
     sending=true;
+    const thisAttempt=++sendAttempt;
     $('#reviewBtn').disabled=true;
     Swal.fire({title:'กำลังบันทึกข้อมูล',text:'กรุณารอสักครู่',allowOutsideClick:false,allowEscapeKey:false,didOpen:()=>Swal.showLoading()});
-    google.script.run.withSuccessHandler(res=>{
+
+    // หาก Server ไม่ตอบกลับ จะปลดล็อกหน้าจอและให้ลองส่งซ้ำด้วย requestId เดิม
+    sendTimer=setTimeout(()=>{
+      if(thisAttempt!==sendAttempt)return;
+      sending=false;
+      $('#reviewBtn').disabled=false;
+      Swal.fire({
+        icon:'warning',title:'ระบบใช้เวลาบันทึกนานกว่าปกติ',
+        text:'ยังไม่ได้รับคำตอบจากระบบ ข้อมูลอาจกำลังบันทึกอยู่ กรุณากด “ลองส่งอีกครั้ง” โดยระบบจะใช้รหัสคำขอเดิมเพื่อตรวจสอบและลดการบันทึกซ้ำ',
+        showCancelButton:true,confirmButtonText:'ลองส่งอีกครั้ง',cancelButtonText:'ยังไม่ส่งซ้ำ',
+        confirmButtonColor:'#00897B'
+      }).then(result=>{if(result.isConfirmed && pendingSubmission)sendData(pendingSubmission)});
+    },45000);
+
+    try {
+      google.script.run.withSuccessHandler(res=>{
+        if(thisAttempt!==sendAttempt)return;
+        clearTimeout(sendTimer);
+        sending=false;$('#reviewBtn').disabled=false;
+        if(res && res.success){
+          finishSuccess(res);
+        }else{
+          Swal.fire({icon:'error',title:'บันทึกข้อมูลไม่สำเร็จ',text:(res&&res.message)||'ระบบไม่ได้ส่งรายละเอียดข้อผิดพลาดกลับมา กรุณาตรวจสอบ Executions ใน Apps Script',confirmButtonColor:'#00897B'});
+        }
+      }).withFailureHandler(err=>{
+        if(thisAttempt!==sendAttempt)return;
+        clearTimeout(sendTimer);
+        sending=false;$('#reviewBtn').disabled=false;
+        const detail=err && err.message ? err.message : String(err || 'ไม่ทราบสาเหตุ');
+        Swal.fire({icon:'error',title:'ระบบบันทึกแจ้งข้อผิดพลาด',text:detail.substring(0,450),confirmButtonColor:'#00897B'});
+        console.error('submitResponse failed:',err);
+      }).submitResponse(data);
+    } catch(err) {
+      if(thisAttempt!==sendAttempt)return;
+      clearTimeout(sendTimer);
       sending=false;$('#reviewBtn').disabled=false;
-      if(res && res.success){
-        Swal.close();
-        $('#formShell').classList.add('hidden-step');
-        $('#successResponseId').textContent=res.responseId||'-';
-        $('#success').classList.remove('hidden-step');
-        window.scrollTo({top:0,behavior:'smooth'});
-        if(window.lucide)lucide.createIcons();
-      }else{
-        Swal.fire({icon:'error',title:'บันทึกข้อมูลไม่สำเร็จ',text:(res&&res.message)||'กรุณาลองใหม่อีกครั้ง',confirmButtonColor:'#00897B'});
-      }
-    }).withFailureHandler(err=>{
-      sending=false;$('#reviewBtn').disabled=false;
-      Swal.fire({icon:'error',title:'เกิดข้อผิดพลาด',text:'ไม่สามารถติดต่อระบบบันทึกข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตและลองใหม่',confirmButtonColor:'#00897B'});
+      Swal.fire({icon:'error',title:'ไม่สามารถเรียกใช้ระบบบันทึก',text:(err&&err.message)||String(err),confirmButtonColor:'#00897B'});
       console.error(err);
-    }).submitResponse(data);
+    }
   }
 
   function resetForm() {
+    pendingSubmission=null;
+    clearTimeout(sendTimer);
+    sending=false;
     $('#surveyForm').reset();
     $$('input[type=checkbox][data-group]').forEach(el=>el.closest('.topic-item').querySelector('.topic-comment').classList.add('hidden'));
     $('#suggestionsCount').textContent='0';$('#otherCount').textContent='0';
