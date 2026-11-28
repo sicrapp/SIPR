@@ -188,6 +188,16 @@
   'use strict';
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+  // รายการหน่วยงานกำหนดไว้ที่หน้าเว็บด้วย เพื่อให้แสดงได้ทันที
+  // แม้การเรียกข้อมูลตั้งค่าจาก Apps Script จะล้มเหลวหรือยังโหลดไม่เสร็จ
+  const serviceUnitsFallback = [
+    'รับการตรวจประเมินกับแพทย์เวชศาสตร์ฟื้นฟูเด็ก',
+    'การพยาบาลและการให้คำปรึกษา',
+    'กายภาพบำบัดเด็ก',
+    'กิจกรรมบำบัดเด็ก',
+    'ห้องสมุดของเล่นศิริราช',
+    'ห้องฟื้นฟูเด็กที่มีปัญหาการมองเห็นโดยนวัตกรรมเชิงโต้ตอบ (Visual stimulation room)'
+  ];
   const topics = [
     'ความสะดวกในการขอวันนัดหมาย',
     'การได้รับการบริการตามเวลาที่นัดหมาย',
@@ -218,12 +228,16 @@
     buildProgress();
     buildRatings();
     buildTopicGroups();
+    renderServiceUnits(serviceUnitsFallback);
     bindEvents();
     refreshChoiceStyles();
     if (window.lucide) lucide.createIcons();
-    google.script.run.withSuccessHandler(onSettings).withFailureHandler(() => {
-      Swal.fire({icon:'error',title:'โหลดแบบประเมินไม่สำเร็จ',text:'กรุณาโหลดหน้าเว็บใหม่อีกครั้ง'});
-    }).getFormSettings();
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(onSettings).withFailureHandler(err => {
+        console.error('getFormSettings failed:', err);
+        // ยังคงแสดงรายการหน่วยงานจากข้อมูลสำรองในหน้าเว็บ
+      }).getFormSettings();
+    }
   }
 
   function buildProgress() {
@@ -295,22 +309,28 @@
     $('#otherComments').addEventListener('input', e => $('#otherCount').textContent=e.target.value.length);
   }
 
+  function renderServiceUnits(units) {
+    const icons = ['stethoscope','heart-handshake','activity','puzzle','book-open','eye'];
+    const list = Array.isArray(units) && units.length ? units : serviceUnitsFallback;
+    $('#serviceUnits').innerHTML = list.map((unit,i) => `
+      <label class="choice items-start">
+        <input type="radio" name="serviceUnit" value="${escapeAttr(unit)}" class="mt-1">
+        <span class="flex gap-3 items-start"><span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#e0f2f1;color:#00897b"><i data-lucide="${icons[i] || 'building-2'}" class="w-5 h-5"></i></span><span class="text-sm leading-6">${escapeHtml(unit)}</span></span>
+      </label>`).join('');
+    if (window.lucide) lucide.createIcons();
+    refreshChoiceStyles();
+  }
+
   function onSettings(res) {
     if (!res || !res.success) return;
     settings = res;
-    $('#departmentWelcome').textContent = res.department;
-    $('#successDepartment').textContent = res.department;
-    $('#serviceUnits').innerHTML = res.serviceUnits.map((unit,i) => `
-      <label class="choice items-start">
-        <input type="radio" name="serviceUnit" value="${escapeAttr(unit)}" class="mt-1">
-        <span class="flex gap-3 items-start"><span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#e0f2f1;color:#00897b"><i data-lucide="${['stethoscope','heart-handshake','activity','puzzle','book-open','eye'][i]}" class="w-5 h-5"></i></span><span class="text-sm leading-6">${unit}</span></span>
-      </label>`).join('');
-    if (!res.isOpen) {
+    $('#departmentWelcome').textContent = res.department || 'สาขาเวชศาสตร์ฟื้นฟูเด็ก ตึกศรีสังวาลย์ (เล็ก) ชั้น 2';
+    $('#successDepartment').textContent = $('#departmentWelcome').textContent;
+    renderServiceUnits(res.serviceUnits);
+    if (res.isOpen === false) {
       $('#startBtn').disabled = true;
       $('#closedMessage').classList.remove('hidden');
     }
-    if (window.lucide) lucide.createIcons();
-    refreshChoiceStyles();
   }
 
   function showStep(index) {
@@ -424,7 +444,11 @@
     currentStep=0;showStep(0);refreshChoiceStyles();window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  document.addEventListener('DOMContentLoaded',init);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
 })();
 </script>
 </body>
