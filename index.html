@@ -1,336 +1,431 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+  <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#00897B">
-  <title>แบบประเมินความพึงพอใจ | หน่วยสังคมสงเคราะห์</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>แบบประเมินความพึงพอใจ ประจำปี 2570 ครั้งที่ 1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root{--primary:#00897B;--secondary:#4DB6AC;--mint:#B2DFDB;--pale:#E0F2F1;--ink:#263238;--bg:#F8FAFA}
-    *{font-family:'Kanit',sans-serif} body{background:var(--bg);color:var(--ink)}
-    .sidebar-link{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:#60716f;transition:.2s;font-size:14px}
-    .sidebar-link:hover,.sidebar-link.active{background:#E0F2F1;color:#00796B;font-weight:500}
-    .card{background:#fff;border:1px solid #e8efee;border-radius:22px;box-shadow:0 8px 30px rgba(30,80,75,.035)}
-    .field{width:100%;border:1px solid #dce7e5;border-radius:13px;padding:11px 13px;outline:none;background:#fff;transition:.2s}
-    .field:focus{border-color:#4DB6AC;box-shadow:0 0 0 3px rgba(77,182,172,.13)}
-    .choice{border:1px solid #e0e9e7;border-radius:13px;padding:11px 12px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:.18s;background:#fff}
-    .choice:has(input:checked){border-color:#4DB6AC;background:#F0FAF8;color:#00796B}
-    .rating-option{border:1px solid #e1e9e8;border-radius:12px;padding:9px 5px;text-align:center;cursor:pointer;font-size:12px;transition:.18s;background:white}
-    .rating-option:has(input:checked){background:#E0F2F1;border-color:#00897B;color:#00695C;font-weight:600}
-    .rating-option input{accent-color:#00897B}
-    .btn-primary{background:#00897B;color:#fff;border-radius:14px;padding:12px 20px;font-weight:500;transition:.2s}
-    .btn-primary:hover{background:#00796B;transform:translateY(-1px)}
-    .btn-soft{background:#E0F2F1;color:#00796B;border-radius:13px;padding:10px 14px}
-    .skeleton{background:linear-gradient(90deg,#edf3f2 25%,#f7f9f9 37%,#edf3f2 63%);background-size:400% 100%;animation:shine 1.3s ease infinite;border-radius:12px}
-    @keyframes shine{0%{background-position:100% 0}100%{background-position:0 0}}
-    .spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:rotate .7s linear infinite}
-    @keyframes rotate{to{transform:rotate(360deg)}}
-    .mobile-nav{box-shadow:0 -5px 25px rgba(20,60,55,.08)}
-    .section-number{width:30px;height:30px;border-radius:10px;background:#E0F2F1;color:#00796B;display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
-    .hidden-view{display:none!important}
-    @media(min-width:1024px){.main-area{margin-left:260px}}
-    @media(max-width:1023px){.desktop-sidebar{transform:translateX(-105%);transition:transform .25s}.desktop-sidebar.open{transform:translateX(0)}}
+    :root{--primary:#00897B;--secondary:#4DB6AC;--pastel:#B2DFDB;--light:#E0F2F1;--ink:#263238}
+    *{box-sizing:border-box}
+    body{font-family:'Kanit',sans-serif;color:var(--ink);background:#f5f9f8}
+    button,input,textarea{font:inherit}
+    .card{background:#fff;border:1px solid #e5eeec;border-radius:20px;box-shadow:0 8px 28px rgba(20,70,65,.055)}
+    .btn-primary{background:var(--primary);color:white;border-radius:14px;padding:13px 22px;font-weight:500;transition:.2s}
+    .btn-primary:hover{background:#00796b}.btn-primary:disabled{opacity:.55;cursor:not-allowed}
+    .btn-secondary{border:1px solid #cbd9d6;background:white;border-radius:14px;padding:12px 20px}
+    .choice{display:flex;align-items:center;gap:10px;border:1.5px solid #dce7e5;border-radius:13px;padding:13px 14px;min-height:52px;cursor:pointer;background:#fff;transition:.15s}
+    .choice.selected{border-color:var(--primary);background:#eaf7f5;color:#00695c;box-shadow:0 0 0 2px rgba(0,137,123,.08)}
+    .choice input{accent-color:var(--primary);width:18px;height:18px;flex-shrink:0}
+    .rating-choice{border:1px solid #dce7e5;border-radius:12px;padding:10px 5px;text-align:center;cursor:pointer;background:#fff;min-height:66px}
+    .rating-choice.selected{border:2px solid var(--primary);background:#eaf7f5;color:#00695c;padding:9px 4px}
+    .rating-choice .score{font-size:20px;font-weight:600;display:block}
+    .rating-choice .caption{font-size:11px;line-height:1.3;display:block}
+    .field{width:100%;border:1px solid #d6e2df;border-radius:12px;padding:12px 14px;outline:none;background:#fff}
+    .field:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,137,123,.1)}
+    textarea.field{min-height:100px;resize:vertical}
+    .step-dot{height:7px;border-radius:99px;background:#dce7e5;flex:1}
+    .step-dot.active{background:var(--primary)}
+    .muted{color:#71817e}
+    .section-title{font-size:20px;font-weight:600}
+    .hidden-step{display:none!important}
+    .safe-area{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+    @media(min-width:768px){.rating-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+    @media(max-width:420px){.rating-choice .caption{font-size:10px}.rating-choice{padding-left:2px;padding-right:2px}}
   </style>
 </head>
 <body>
-  <div id="appShell" class="min-h-screen">
-    <aside id="sidebar" class="desktop-sidebar fixed z-50 inset-y-0 left-0 w-[260px] bg-white border-r border-[#e8efee] p-5 flex flex-col">
-      <div class="flex items-center gap-3 px-2 py-3">
-        <div class="w-11 h-11 rounded-2xl bg-[#00897B] text-white grid place-items-center"><i data-lucide="heart-handshake" class="w-6 h-6"></i></div>
-        <div><div class="font-semibold text-[15px]">Social Service</div><div class="text-[11px] text-slate-400">Satisfaction Survey 2570</div></div>
-        <button id="closeDrawer" class="ml-auto lg:hidden text-slate-400"><i data-lucide="x"></i></button>
-      </div>
-      <div class="mt-8 mb-3 px-3 text-[10px] tracking-[.16em] text-slate-400 font-semibold">MAIN MENU</div>
-      <nav class="space-y-1">
-        <button class="sidebar-link active w-full" data-view="survey"><i data-lucide="clipboard-list" class="w-[18px]"></i> แบบประเมินความพึงพอใจ</button>
-        <button class="sidebar-link w-full" data-view="dashboard"><i data-lucide="chart-no-axes-combined" class="w-[18px]"></i> ภาพรวมผลประเมิน</button>
-      </nav>
-      <div class="mt-auto rounded-2xl bg-[#F0FAF8] p-4">
-        <div class="w-9 h-9 rounded-xl bg-white text-[#00897B] grid place-items-center mb-3"><i data-lucide="shield-check"></i></div>
-        <div class="text-sm font-medium text-[#28514d]">ข้อมูลแบบสอบถาม</div>
-        <p class="text-xs leading-5 text-[#66817d] mt-1">ระบบจัดเก็บข้อมูลเพื่อพัฒนาคุณภาพการให้บริการ</p>
-      </div>
-      <div class="text-[11px] text-slate-400 px-2 pt-4">© 2570 หน่วยสังคมสงเคราะห์</div>
-    </aside>
-
-    <div id="drawerOverlay" class="hidden fixed inset-0 bg-slate-900/30 z-40 lg:hidden"></div>
-    <main class="main-area min-h-screen pb-24 lg:pb-8">
-      <header class="h-[76px] bg-white/90 backdrop-blur border-b border-[#e8efee] flex items-center justify-between px-4 sm:px-8 sticky top-0 z-30">
-        <div class="flex items-center gap-3">
-          <button id="openDrawer" class="lg:hidden w-10 h-10 rounded-xl bg-[#F0FAF8] text-[#00897B] grid place-items-center"><i data-lucide="menu"></i></button>
-          <div><div id="pageTitle" class="font-semibold text-base sm:text-lg">แบบประเมินความพึงพอใจ</div><div class="text-[11px] text-slate-400 hidden sm:block">หน่วยสังคมสงเคราะห์ ตึก ศรีสังวาลย์</div></div>
+  <div id="app" class="min-h-screen">
+    <header class="bg-white border-b border-emerald-50">
+      <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white" style="background:var(--primary)">
+          <i data-lucide="heart-pulse" class="w-6 h-6"></i>
         </div>
-        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-xs text-slate-500">ระบบพร้อมใช้งาน</span><div class="w-9 h-9 rounded-xl bg-[#E0F2F1] text-[#00897B] grid place-items-center ml-2"><i data-lucide="user-round" class="w-4"></i></div></div>
-      </header>
-
-      <div class="max-w-[1240px] mx-auto p-4 sm:p-7 lg:p-9">
-        <section id="surveyView">
-          <div class="rounded-[26px] bg-gradient-to-r from-[#00796B] to-[#4DB6AC] text-white p-6 sm:p-8 mb-6 relative overflow-hidden">
-            <div class="absolute -right-8 -top-16 w-64 h-64 rounded-full border-[35px] border-white/10"></div>
-            <div class="relative max-w-3xl">
-              <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs mb-4"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> แบบสอบถามออนไลน์ ประจำปี 2570</span>
-              <h1 class="text-2xl sm:text-3xl font-semibold leading-snug">แบบประเมินความพึงพอใจ<br class="sm:hidden"> ประจำปี 2570 ครั้งที่ 1</h1>
-              <p class="text-white/85 text-sm mt-2">หน่วยสังคมสงเคราะห์ ตึก ศรีสังวาลย์</p>
-              <p class="text-white/75 text-xs sm:text-sm mt-4 max-w-2xl leading-6">ขอความกรุณาท่านตอบแบบประเมินตามความเป็นจริง ข้อมูลของท่านจะนำไปใช้ในการพัฒนาคุณภาพการให้บริการ</p>
-            </div>
-          </div>
-
-          <form id="surveyForm" class="space-y-5">
-            <section class="card p-5 sm:p-7">
-              <div class="flex items-center gap-3 mb-5"><span class="section-number">01</span><div><h2 class="font-semibold">ข้อมูลทั่วไปของผู้ตอบแบบสอบถาม</h2><p class="text-xs text-slate-400">กรุณาเลือกข้อมูลที่ตรงกับท่าน</p></div></div>
-              <div class="grid sm:grid-cols-3 gap-5">
-                <div><label class="block text-sm font-medium mb-2">เพศ <b class="text-rose-400">*</b></label><div class="grid grid-cols-2 gap-2"><label class="choice"><input required type="radio" name="gender" value="ชาย"> ชาย</label><label class="choice"><input type="radio" name="gender" value="หญิง"> หญิง</label></div></div>
-                <div><label class="block text-sm font-medium mb-2">อายุ <b class="text-rose-400">*</b></label><div class="space-y-2"><label class="choice"><input required type="radio" name="ageGroup" value="ต่ำกว่า 20 ปี"> ต่ำกว่า 20 ปี</label><label class="choice"><input type="radio" name="ageGroup" value="20–59 ปี"> 20–59 ปี</label><label class="choice"><input type="radio" name="ageGroup" value="60 ปีขึ้นไป"> 60 ปีขึ้นไป</label></div></div>
-                <div><label class="block text-sm font-medium mb-2">ความสัมพันธ์กับผู้ป่วย <b class="text-rose-400">*</b></label><div class="space-y-2"><label class="choice"><input required type="radio" name="relationship" value="ผู้ป่วยเอง"> ผู้ป่วยเอง</label><label class="choice"><input type="radio" name="relationship" value="ญาติหรือผู้ดูแล"> ญาติหรือผู้ดูแล</label></div></div>
-              </div>
-            </section>
-
-            <section class="card p-5 sm:p-7">
-              <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div class="flex items-center gap-3"><span class="section-number">02</span><div><h2 class="font-semibold">ระดับความพึงพอใจ</h2><p class="text-xs text-slate-400">เลือก 1 ระดับในแต่ละหัวข้อ</p></div></div><span class="text-xs bg-[#E0F2F1] text-[#00796B] rounded-full px-3 py-1">5 ระดับ + ไม่สามารถประเมินได้</span></div>
-              <div id="ratingQuestions" class="space-y-5"></div>
-              <div class="mt-5 p-3 rounded-xl bg-[#F7FAFA] text-xs text-slate-500 leading-6">5 = พอใจมากที่สุด · 4 = พอใจมาก · 3 = พอใจปานกลาง · 2 = เฉย ๆ · 1 = ไม่พอใจ · ไม่สามารถประเมินได้</div>
-            </section>
-
-            <section class="card p-5 sm:p-7">
-              <div class="flex items-center gap-3 mb-5"><span class="section-number">03</span><div><h2 class="font-semibold">ความคิดเห็นเพิ่มเติม</h2><p class="text-xs text-slate-400">เลือกได้มากกว่า 1 ข้อ และระบุรายละเอียดเพิ่มเติมได้</p></div></div>
-              <div class="space-y-6">
-                <div><h3 class="text-sm font-medium mb-3 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span> ท่านคิดว่าควรปรับปรุงการบริการในเรื่องใด</h3><div id="improveTopics" class="space-y-2"></div></div>
-                <div class="border-t border-slate-100 pt-5"><h3 class="text-sm font-medium mb-3 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> ท่านรู้สึกประทับใจการบริการในเรื่องใด</h3><div id="impressedTopics" class="space-y-2"></div></div>
-              </div>
-            </section>
-
-            <section class="card p-5 sm:p-7">
-              <div class="flex items-center gap-3 mb-5"><span class="section-number">04</span><div><h2 class="font-semibold">ความเชื่อมั่นต่อบริการ</h2><p class="text-xs text-slate-400">เลือกคำตอบที่ตรงกับความคิดเห็นของท่าน</p></div></div>
-              <div class="grid sm:grid-cols-2 gap-6">
-                <div><label class="text-sm font-medium block mb-3">หากไม่มีติดปัญหาสิทธิ์การรักษา ท่านจะกลับมารับบริการที่นี่อีกหรือไม่ <b class="text-rose-400">*</b></label><div class="space-y-2"><label class="choice"><input required type="radio" name="returnIntent" value="มา"> มา</label><label class="choice"><input type="radio" name="returnIntent" value="ไม่มา"> ไม่มา</label><label class="choice"><input type="radio" name="returnIntent" value="ไม่แน่ใจ"> ไม่แน่ใจ</label></div></div>
-                <div><label class="text-sm font-medium block mb-3">ท่านจะแนะนำบุคคลที่ท่านรู้จักให้มารับบริการที่นี่หรือไม่ <b class="text-rose-400">*</b></label><div class="space-y-2"><label class="choice"><input required type="radio" name="recommendIntent" value="แนะนำ"> แนะนำ</label><label class="choice"><input type="radio" name="recommendIntent" value="ไม่แนะนำ"> ไม่แนะนำ</label><label class="choice"><input type="radio" name="recommendIntent" value="ไม่แน่ใจ"> ไม่แน่ใจ</label></div></div>
-              </div>
-            </section>
-
-            <section class="card p-5 sm:p-7">
-              <div class="flex items-center gap-3 mb-4"><span class="section-number">05</span><div><h2 class="font-semibold">ข้อเสนอแนะ</h2><p class="text-xs text-slate-400">ข้อเสนอแนะเพิ่มเติมเพื่อพัฒนาการให้บริการ</p></div></div>
-              <textarea name="suggestion" rows="4" maxlength="4000" class="field resize-y" placeholder="พิมพ์ข้อเสนอแนะของท่าน (ถ้ามี)"></textarea>
-            </section>
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pb-5"><p class="text-xs text-slate-400">เครื่องหมาย <span class="text-rose-400">*</span> จำเป็นต้องตอบ</p><div class="flex gap-2 w-full sm:w-auto"><button type="reset" id="resetBtn" class="btn-soft flex-1 sm:flex-none">ล้างคำตอบ</button><button type="submit" id="submitBtn" class="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2"><i data-lucide="send" class="w-4"></i> ส่งแบบประเมิน</button></div></div>
-          </form>
-        </section>
-
-        <section id="dashboardView" class="hidden-view">
-          <div class="flex flex-wrap justify-between items-end gap-3 mb-6"><div><div class="text-xs text-[#00897B] font-medium mb-1">SURVEY ANALYTICS</div><h1 class="text-2xl font-semibold">ภาพรวมผลประเมิน</h1><p class="text-sm text-slate-400 mt-1">สรุปผลแบบประเมินความพึงพอใจ ประจำปี 2570 ครั้งที่ 1</p></div><button id="refreshDashboard" class="btn-soft inline-flex gap-2 items-center text-sm"><i data-lucide="refresh-cw" class="w-4"></i> โหลดข้อมูลใหม่</button></div>
-          <div id="dashboardContent">
-            <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
-              <div class="card p-5"><div class="skeleton h-3 w-24 mb-4"></div><div class="skeleton h-8 w-20"></div></div>
-              <div class="card p-5"><div class="skeleton h-3 w-24 mb-4"></div><div class="skeleton h-8 w-20"></div></div>
-              <div class="card p-5"><div class="skeleton h-3 w-24 mb-4"></div><div class="skeleton h-8 w-20"></div></div>
-              <div class="card p-5"><div class="skeleton h-3 w-24 mb-4"></div><div class="skeleton h-8 w-20"></div></div>
-            </div>
-            <div class="card p-8 text-center text-sm text-slate-400">กำลังโหลดข้อมูลสรุป...</div>
-          </div>
-        </section>
+        <div class="min-w-0">
+          <div class="font-semibold leading-tight">แบบประเมินความพึงพอใจ</div>
+          <div class="text-xs muted mt-1">สาขาเวชศาสตร์ฟื้นฟูเด็ก</div>
+        </div>
+        <div class="ml-auto text-xs px-3 py-1 rounded-full" style="background:var(--light);color:#00796b">ปี 2570 · ครั้งที่ 1</div>
       </div>
-    </main>
+    </header>
 
-    <nav class="mobile-nav fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-100 px-5 py-2 flex justify-around lg:hidden">
-      <button class="mobile-tab flex flex-col items-center gap-1 text-[#00897B] text-[10px] py-1" data-view="survey"><i data-lucide="clipboard-list" class="w-5 h-5"></i>แบบประเมิน</button>
-      <button class="mobile-tab flex flex-col items-center gap-1 text-slate-400 text-[10px] py-1" data-view="dashboard"><i data-lucide="chart-no-axes-combined" class="w-5 h-5"></i>ภาพรวม</button>
-      <button id="mobileTop" class="flex flex-col items-center gap-1 text-slate-400 text-[10px] py-1"><i data-lucide="arrow-up" class="w-5 h-5"></i>ด้านบน</button>
-    </nav>
+    <main class="max-w-3xl mx-auto px-4 py-6 md:py-9 safe-area">
+      <section id="welcome" class="card overflow-hidden">
+        <div class="p-6 md:p-9 text-center" style="background:linear-gradient(135deg,#e0f2f1,#f7fbfa)">
+          <div class="w-16 h-16 rounded-3xl mx-auto flex items-center justify-center mb-4 text-white" style="background:var(--primary)">
+            <i data-lucide="clipboard-heart" class="w-9 h-9"></i>
+          </div>
+          <p class="text-sm font-medium mb-2" style="color:var(--primary)">ขอเชิญร่วมแสดงความคิดเห็น</p>
+          <h1 class="text-2xl md:text-3xl font-semibold leading-snug">แบบประเมินความพึงพอใจ<br>ประจำปี 2570 ครั้งที่ 1</h1>
+          <p id="departmentWelcome" class="mt-3 text-sm md:text-base muted">สาขาเวชศาสตร์ฟื้นฟูเด็ก ตึกศรีสังวาลย์ (เล็ก) ชั้น 2</p>
+        </div>
+        <div class="p-6 md:p-8">
+          <h2 class="font-medium text-lg mb-2">วัตถุประสงค์</h2>
+          <p class="text-sm leading-7 muted">เพื่อประเมินความพึงพอใจ รวบรวมความคิดเห็นเกี่ยวกับคุณภาพการให้บริการ และนำข้อมูลไปใช้พัฒนาคุณภาพการให้บริการของสาขา</p>
+          <div class="rounded-xl p-4 mt-5 flex gap-3 text-sm leading-6" style="background:#f2f8f7">
+            <i data-lucide="shield-check" class="w-5 h-5 shrink-0 mt-1" style="color:var(--primary)"></i>
+            <span>ข้อมูลจะนำไปใช้เพื่อพัฒนาคุณภาพบริการ โดยไม่เก็บชื่อผู้ตอบแบบสอบถามหรือ HN และไม่เปิดเผยคำตอบรายบุคคลต่อสาธารณะ</span>
+          </div>
+          <button id="startBtn" class="btn-primary w-full mt-6 flex justify-center items-center gap-2">เริ่มทำแบบประเมิน <i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+          <p id="closedMessage" class="hidden text-center text-red-600 text-sm mt-4">ขณะนี้ปิดรับแบบประเมินแล้ว</p>
+        </div>
+      </section>
+
+      <section id="formShell" class="hidden-step">
+        <div class="mb-5">
+          <div class="flex items-center justify-between text-sm mb-2">
+            <span class="font-medium" id="stepLabel">ขั้นตอนที่ 1 จาก 7</span>
+            <span class="muted" id="percentLabel">14%</span>
+          </div>
+          <div class="flex gap-1.5" id="progressDots"></div>
+        </div>
+        <form id="surveyForm" novalidate>
+          <!-- STEP 1 -->
+          <section class="step card p-5 md:p-7" data-step="0">
+            <div class="mb-5"><div class="text-xs font-medium mb-1" style="color:var(--primary)">STEP 1</div><h2 class="section-title">ข้อมูลทั่วไปของผู้ตอบแบบสอบถาม</h2><p class="text-sm muted mt-1">กรุณาเลือกข้อมูลของท่าน</p></div>
+            <div class="space-y-6">
+              <fieldset><legend class="font-medium mb-3">1. เพศ <span class="text-red-500">*</span></legend><div class="grid grid-cols-2 gap-3">
+                <label class="choice"><input type="radio" name="gender" value="ชาย">ชาย</label>
+                <label class="choice"><input type="radio" name="gender" value="หญิง">หญิง</label>
+              </div></fieldset>
+              <fieldset><legend class="font-medium mb-3">2. อายุ <span class="text-red-500">*</span></legend><div class="grid gap-2">
+                <label class="choice"><input type="radio" name="ageGroup" value="ต่ำกว่า 20 ปี">ต่ำกว่า 20 ปี</label>
+                <label class="choice"><input type="radio" name="ageGroup" value="20–59 ปี">20–59 ปี</label>
+                <label class="choice"><input type="radio" name="ageGroup" value="60 ปีขึ้นไป">60 ปีขึ้นไป</label>
+              </div></fieldset>
+              <fieldset><legend class="font-medium mb-3">3. ความสัมพันธ์กับผู้ป่วย <span class="text-red-500">*</span></legend><div class="grid gap-2">
+                <label class="choice"><input type="radio" name="relationship" value="ผู้ป่วยเอง">ผู้ป่วยเอง</label>
+                <label class="choice"><input type="radio" name="relationship" value="ญาติหรือผู้ดูแล">ญาติหรือผู้ดูแล</label>
+              </div></fieldset>
+            </div>
+          </section>
+
+          <!-- STEP 2 -->
+          <section class="step card p-5 md:p-7 hidden-step" data-step="1">
+            <div class="mb-5"><div class="text-xs font-medium mb-1" style="color:var(--primary)">STEP 2</div><h2 class="section-title">หน่วยงานที่เข้ารับบริการ</h2><p class="text-sm muted mt-1">กรุณาเลือกหน่วยงานที่ท่านมารับบริการ <span class="text-red-500">*</span></p></div>
+            <div id="serviceUnits" class="grid gap-3"></div>
+          </section>
+
+          <!-- STEP 3 -->
+          <section class="step card p-5 md:p-7 hidden-step" data-step="2">
+            <div class="mb-5"><div class="text-xs font-medium mb-1" style="color:var(--primary)">STEP 3</div><h2 class="section-title">ระดับความพึงพอใจต่อการให้บริการ</h2><p class="text-sm muted mt-1">กรุณาเลือกคำตอบ 1 ระดับในแต่ละหัวข้อ <span class="text-red-500">*</span></p></div>
+            <div id="ratingQuestions" class="space-y-5"></div>
+            <div class="rounded-xl p-3 mt-5 text-xs muted leading-6" style="background:#f4f8f7">5 = พอใจมากที่สุด · 4 = พอใจมาก · 3 = พอใจปานกลาง · 2 = เฉย ๆ · 1 = ไม่พอใจ · N/A = ไม่สามารถประเมินได้</div>
+          </section>
+
+          <!-- STEP 4 -->
+          <section class="step card p-5 md:p-7 hidden-step" data-step="3">
+            <div class="mb-5"><div class="text-xs font-medium mb-1" style="color:var(--primary)">STEP 4</div><h2 class="section-title">ความคิดเห็นเพิ่มเติม</h2><p class="text-sm muted mt-1">สามารถเลือกได้มากกว่า 1 ข้อ และระบุความคิดเห็นเพิ่มเติมได้</p></div>
+            <div class="space-y-6">
+              <div><h3 class="font-medium mb-3">4.1 ท่านคิดว่า ควรปรับปรุงการบริการในเรื่องใด</h3><div id="improvementOptions" class="space-y-2"></div></div>
+              <div class="border-t pt-5"><h3 class="font-medium mb-3">4.2 ท่านรู้สึกประทับใจการบริการในเรื่องใด</h3><div id="impressionOptions" class="space-y-2"></div></div>
+            </div>
+          </section>
+
+          <!-- STEP 5 -->
+          <section class="step card p-5 md:p-7 hidden-step" data-step="4">
+            <div class="mb-5"><div class="text-xs font-medium mb-1" style="color:var(--primary)">STEP 5</div><h2 class="section-title">ความเชื่อมั่นต่อบริการ</h2></div>
+            <div class="space-y-7">
+              <fieldset><legend class="font-medium mb-3">5.1 หากไม่มีติดปัญหาสิทธิ์การรักษา ท่านจะกลับมารับบริการที่นี่อีกหรือไม่ <span class="text-red-500">*</span></legend><div class="grid grid-cols-3 gap-2">
+                <label class="choice justify-center"><input type="radio" name="returnService" value="มา">มา</label>
+                <label class="choice justify-center"><input type="radio" name="returnService" value="ไม่มา">ไม่มา</label>
+                <label class="choice justify-center"><input type="radio" name="returnService" value="ไม่แน่ใจ">ไม่แน่ใจ</label>
+              </div></fieldset>
+              <fieldset><legend class="font-medium mb-3">5.2 ท่านจะแนะนำบุคคลที่ท่านรู้จักให้มารับบริการที่นี่หรือไม่ <span class="text-red-500">*</span></legend><div class="grid grid-cols-3 gap-2">
+                <label class="choice justify-center"><input type="radio" name="recommendService" value="แนะนำ">แนะนำ</label>
+                <label class="choice justify-center"><input type="radio" name="recommendService" value="ไม่แนะนำ">ไม่แนะนำ</label>
+                <label class="choice justify-center"><input type="radio" name="recommendService" value="ไม่แน่ใจ">ไม่แน่ใจ</label>
+              </div></fieldset>
+            </div>
+          </section>
+
+          <!-- STEP 6 -->
+          <section class="step card p-5 md:p-7 hidden-step" data-step="5">
+            <div class="mb-5"><div class="text-xs font-medium mb-1" style="color:var(--primary)">STEP 6</div><h2 class="section-title">ข้อเสนอแนะเพิ่มเติมเพื่อพัฒนาการให้บริการ</h2><p class="text-sm muted mt-1">โปรดระบุข้อเสนอแนะเพิ่มเติมเพื่อใช้ในการพัฒนาคุณภาพการให้บริการของสาขา</p></div>
+            <textarea class="field" id="suggestions" maxlength="5000" placeholder="พิมพ์ข้อเสนอแนะของท่าน (ไม่บังคับ)"></textarea>
+            <div class="text-right text-xs muted mt-2"><span id="suggestionsCount">0</span>/5000</div>
+          </section>
+
+          <!-- STEP 7 -->
+          <section class="step card p-5 md:p-7 hidden-step" data-step="6">
+            <div class="mb-5"><div class="text-xs font-medium mb-1" style="color:var(--primary)">STEP 7</div><h2 class="section-title">เรื่องอื่น ๆ ที่อยากแจ้ง</h2><p class="text-sm muted mt-1 leading-6">สามารถติชม แจ้งเรื่องที่ต้องปรับปรุง ให้กำลังใจทางสาขา หรือมีบุคลากรที่อยากชื่นชม สามารถแจ้งชื่อได้นะคะ เพื่อเป็นการพัฒนาทางสาขาต่อไปค่ะ</p></div>
+            <textarea class="field" id="otherComments" maxlength="5000" placeholder="พิมพ์ข้อความของท่าน (ไม่บังคับ)"></textarea>
+            <div class="text-right text-xs muted mt-2"><span id="otherCount">0</span>/5000</div>
+          </section>
+
+          <div class="flex items-center justify-between gap-3 mt-5">
+            <button type="button" id="backBtn" class="btn-secondary">ย้อนกลับ</button>
+            <button type="button" id="nextBtn" class="btn-primary flex items-center gap-2">ถัดไป <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+            <button type="button" id="reviewBtn" class="btn-primary hidden-step flex items-center gap-2">ตรวจสอบและส่ง <i data-lucide="check" class="w-4 h-4"></i></button>
+          </div>
+        </form>
+      </section>
+
+      <section id="success" class="hidden-step card p-7 md:p-10 text-center">
+        <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-5" style="background:#e8f5e9;color:#2e7d32"><i data-lucide="check-check" class="w-11 h-11"></i></div>
+        <h2 class="text-2xl font-semibold">ขอบคุณที่ร่วมแสดงความคิดเห็น</h2>
+        <p class="muted mt-3 leading-7">ความคิดเห็นของท่านมีความสำคัญ และจะเป็นส่วนหนึ่งในการพัฒนาคุณภาพการให้บริการของสาขา</p>
+        <div class="rounded-xl p-4 mt-6 text-sm" style="background:#f2f8f7">
+          <div class="muted">หน่วยงาน</div><div id="successDepartment" class="font-medium mt-1"></div>
+          <div class="muted mt-3">รหัสแบบประเมิน</div><div id="successResponseId" class="font-medium mt-1"></div>
+          <div class="mt-3 text-green-700 font-medium">บันทึกข้อมูลสำเร็จแล้ว</div>
+        </div>
+        <button id="homeBtn" class="btn-primary w-full mt-6">กลับสู่หน้าแรก</button>
+      </section>
+
+      <footer class="text-center text-xs muted mt-7 leading-6">สาขาเวชศาสตร์ฟื้นฟูเด็ก ตึกศรีสังวาลย์ (เล็ก) ชั้น 2<br>ข้อมูลใช้เพื่อพัฒนาคุณภาพการให้บริการ</footer>
+    </main>
   </div>
 
 <script>
-const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbx44f_O0hC2vglQk6dK4fR8-3iMq4BVEsN9dBygt3suEwzneZ8IMd_iQBABVp7frGs/exec'
-};
-const QUESTIONS = [
- 'ความสะดวกในการขอวันนัดหมาย',
- 'ได้รับบริการตามเวลาที่นัดหมาย',
- 'พฤติกรรมการให้บริการของเจ้าหน้าที่',
- 'ความสะอาดของสถานที่',
- 'ความเพียงพอของอุปกรณ์',
- 'การให้คำแนะนำและข้อมูลของเจ้าหน้าที่',
- 'ได้รับบริการตรงตามความคาดหวัง',
- 'ความพึงพอใจโดยรวม'
-];
-const TOPICS = [
- 'ความสะดวกในการขอวันนัดหมาย',
- 'การได้รับการบริการตามเวลาที่นัดหมาย',
- 'พฤติกรรมการให้บริการของเจ้าหน้าที่',
- 'ความสะอาดของสถานที่',
- 'ความเพียงพอของอุปกรณ์',
- 'การให้คำแนะนำและข้อมูลของเจ้าหน้าที่',
- 'อื่นๆ'
-];
-const SCALE = [
- {value:5,label:'พอใจมากที่สุด'}, {value:4,label:'พอใจมาก'},
- {value:3,label:'พอใจปานกลาง'}, {value:2,label:'เฉย ๆ'},
- {value:1,label:'ไม่พอใจ'}, {value:'ไม่สามารถประเมินได้',label:'ประเมินไม่ได้'}
-];
-let dashboardLoaded = false;
-let chartInstances = [];
+(() => {
+  'use strict';
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+  const topics = [
+    'ความสะดวกในการขอวันนัดหมาย',
+    'การได้รับการบริการตามเวลาที่นัดหมาย',
+    'พฤติกรรมการให้บริการของเจ้าหน้าที่',
+    'ความสะอาดของสถานที่',
+    'ความเพียงพอของอุปกรณ์',
+    'การให้คำแนะนำและข้อมูลของเจ้าหน้าที่',
+    'อื่น ๆ'
+  ];
+  const questions = [
+    'ความสะดวกในการขอวันนัดหมาย',
+    'ได้รับบริการตามเวลาที่นัดหมาย',
+    'พฤติกรรมการให้บริการของเจ้าหน้าที่',
+    'ความสะอาดของสถานที่',
+    'ความเพียงพอของอุปกรณ์',
+    'การให้คำแนะนำและข้อมูลของเจ้าหน้าที่',
+    'ได้รับบริการตรงตามความคาดหวัง',
+    'ความพึงพอใจโดยรวม'
+  ];
+  const ratings = [
+    {v:'5',t:'พอใจมากที่สุด'},{v:'4',t:'พอใจมาก'},{v:'3',t:'พอใจปานกลาง'},
+    {v:'2',t:'เฉย ๆ'},{v:'1',t:'ไม่พอใจ'},{v:'N/A',t:'ไม่สามารถประเมินได้'}
+  ];
+  let currentStep = 0, settings = null, sending = false;
+  const totalSteps = 7;
 
-function renderFormFields(){
-  document.getElementById('ratingQuestions').innerHTML = QUESTIONS.map((q,i)=>`
-    <div class="border-b border-slate-100 last:border-0 pb-5 last:pb-0">
-      <div class="flex gap-2 items-start mb-3"><span class="text-xs text-[#00897B] font-semibold mt-1">${String(i+1).padStart(2,'0')}</span><p class="text-sm font-medium">${q} <b class="text-rose-400">*</b></p></div>
-      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${SCALE.map((s,j)=>`
-        <label class="rating-option"><input class="sr-only" type="radio" required name="rating${i}" value="${s.value}"><span class="block text-base font-semibold mb-1">${j===5?'–':s.value}</span><span class="block leading-4">${s.label}</span></label>`).join('')}</div>
-    </div>`).join('');
-  const makeTopics = (type) => TOPICS.map((topic,i)=>`
-    <div class="rounded-xl border border-slate-100 p-3">
-      <label class="flex items-center gap-3 cursor-pointer text-sm"><input type="checkbox" class="w-4 h-4 accent-[#00897B]" data-topic="${type}" data-index="${i}" onchange="toggleComment(this)"> <span>${topic}</span></label>
-      <div id="${type}-comment-${i}" class="hidden mt-3"><textarea class="field text-sm" rows="2" maxlength="2000" placeholder="แสดงความคิดเห็นเพิ่มเติมในหัวข้อนี้..."></textarea></div>
-    </div>`).join('');
-  document.getElementById('improveTopics').innerHTML = makeTopics('improve');
-  document.getElementById('impressedTopics').innerHTML = makeTopics('impressed');
-}
-function toggleComment(el){
-  const box=document.getElementById(`${el.dataset.topic}-comment-${el.dataset.index}`);
-  box.classList.toggle('hidden',!el.checked);
-  if(!el.checked) box.querySelector('textarea').value='';
-}
-function showLoading(button,loading,label){
-  if(loading){button.dataset.old=button.innerHTML;button.disabled=true;button.innerHTML=`<span class="spin"></span> กำลังดำเนินการ...`;button.classList.add('opacity-80','cursor-wait');}
-  else{button.disabled=false;button.innerHTML=button.dataset.old||label;button.classList.remove('opacity-80','cursor-wait');lucide.createIcons();}
-}
-function callApi(action,payload){
-  return new Promise((resolve,reject)=>{
-    if(window.google && google.script && google.script.run){
-      const runner=google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>reject(new Error(err.message||'เชื่อมต่อระบบไม่สำเร็จ')));
-      if(action==='submit') runner.submitResponse(payload);
-      else runner.getDashboard();
-      return;
+  function init() {
+    buildProgress();
+    buildRatings();
+    buildTopicGroups();
+    bindEvents();
+    refreshChoiceStyles();
+    if (window.lucide) lucide.createIcons();
+    google.script.run.withSuccessHandler(onSettings).withFailureHandler(() => {
+      Swal.fire({icon:'error',title:'โหลดแบบประเมินไม่สำเร็จ',text:'กรุณาโหลดหน้าเว็บใหม่อีกครั้ง'});
+    }).getFormSettings();
+  }
+
+  function buildProgress() {
+    $('#progressDots').innerHTML = Array.from({length:totalSteps},(_,i)=>`<div class="step-dot ${i===0?'active':''}"></div>`).join('');
+  }
+
+  function buildRatings() {
+    $('#ratingQuestions').innerHTML = questions.map((q,i) => `
+      <fieldset class="rating-question" data-question="${i+1}">
+        <legend class="font-medium text-sm md:text-base mb-3">${i+1}. ${q} <span class="text-red-500">*</span></legend>
+        <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
+          ${ratings.map(r=>`<label class="rating-choice" data-rating="${r.v}">
+            <input class="sr-only" type="radio" name="q${i+1}" value="${r.v}">
+            <span class="score">${r.v==='N/A'?'N/A':r.v}</span><span class="caption">${r.t}</span>
+          </label>`).join('')}
+        </div>
+      </fieldset>`).join('');
+  }
+
+  function buildTopicGroups() {
+    ['improvement','impression'].forEach(group => {
+      const target = group === 'improvement' ? '#improvementOptions' : '#impressionOptions';
+      $(target).innerHTML = topics.map((topic,i) => {
+        const id = `${group}_${i}`;
+        return `<div class="topic-item">
+          <label class="choice"><input type="checkbox" id="${id}" data-group="${group}" data-topic="${escapeAttr(topic)}"><span>${topic}</span></label>
+          <div class="topic-comment hidden mt-2 ml-1">
+            <label class="text-xs muted block mb-1" for="${id}_comment">ความคิดเห็นเพิ่มเติม${topic==='อื่น ๆ'?' / โปรดระบุรายละเอียด':''}</label>
+            <textarea id="${id}_comment" class="field" rows="2" maxlength="2000" placeholder="${topic==='อื่น ๆ'?'โปรดระบุรายละเอียด':'ระบุความคิดเห็นเพิ่มเติม (ไม่บังคับ)'}"></textarea>
+          </div>
+        </div>`;
+      }).join('');
+    });
+  }
+
+  function escapeAttr(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+  function bindEvents() {
+    $('#startBtn').addEventListener('click', () => {
+      if (settings && !settings.isOpen) return;
+      $('#welcome').classList.add('hidden-step');
+      $('#formShell').classList.remove('hidden-step');
+      showStep(0);
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    $('#backBtn').addEventListener('click', () => {
+      if (currentStep === 0) {
+        $('#formShell').classList.add('hidden-step'); $('#welcome').classList.remove('hidden-step');
+      } else showStep(currentStep-1);
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    $('#nextBtn').addEventListener('click', () => {
+      if (!validateStep(currentStep)) return;
+      showStep(currentStep+1); window.scrollTo({top:0,behavior:'smooth'});
+    });
+    $('#reviewBtn').addEventListener('click', () => {
+      if (!validateStep(currentStep)) return;
+      confirmSubmit();
+    });
+    $('#homeBtn').addEventListener('click', resetForm);
+    document.addEventListener('change', e => {
+      if (e.target.matches('input[type=radio],input[type=checkbox]')) refreshChoiceStyles();
+      if (e.target.matches('input[type=checkbox][data-group]')) {
+        const wrap = e.target.closest('.topic-item');
+        wrap.querySelector('.topic-comment').classList.toggle('hidden', !e.target.checked);
+      }
+    });
+    $('#suggestions').addEventListener('input', e => $('#suggestionsCount').textContent=e.target.value.length);
+    $('#otherComments').addEventListener('input', e => $('#otherCount').textContent=e.target.value.length);
+  }
+
+  function onSettings(res) {
+    if (!res || !res.success) return;
+    settings = res;
+    $('#departmentWelcome').textContent = res.department;
+    $('#successDepartment').textContent = res.department;
+    $('#serviceUnits').innerHTML = res.serviceUnits.map((unit,i) => `
+      <label class="choice items-start">
+        <input type="radio" name="serviceUnit" value="${escapeAttr(unit)}" class="mt-1">
+        <span class="flex gap-3 items-start"><span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#e0f2f1;color:#00897b"><i data-lucide="${['stethoscope','heart-handshake','activity','puzzle','book-open','eye'][i]}" class="w-5 h-5"></i></span><span class="text-sm leading-6">${unit}</span></span>
+      </label>`).join('');
+    if (!res.isOpen) {
+      $('#startBtn').disabled = true;
+      $('#closedMessage').classList.remove('hidden');
     }
-    const callback='gasCallback_'+Date.now()+'_'+Math.floor(Math.random()*100000);
-    const script=document.createElement('script');
-    const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง'));},25000);
-    function cleanup(){clearTimeout(timer);delete window[callback];script.remove();}
-    window[callback]=(data)=>{cleanup();resolve(data);};
-    const params=new URLSearchParams({api:'1',action,callback});
-    if(payload) params.set('payload',JSON.stringify(payload));
-    script.onerror=()=>{cleanup();reject(new Error('ไม่สามารถเชื่อมต่อ Google Apps Script ได้'));};
-    script.src=CONFIG.API_URL+'?'+params.toString();
-    document.body.appendChild(script);
-  });
-}
-function selectedRadio(name){const el=document.querySelector(`input[name="${name}"]:checked`);return el?el.value:'';}
-function collectGroup(type){
-  const result={};
-  document.querySelectorAll(`input[data-topic="${type}"]`).forEach(el=>{
-    if(el.checked) result[TOPICS[Number(el.dataset.index)]]=el.parentElement.parentElement.querySelector('textarea').value.trim() || 'เลือกหัวข้อนี้';
-  });
-  return result;
-}
-function collectPayload(){
-  const ratings=QUESTIONS.map((_,i)=>{const el=document.querySelector(`input[name="rating${i}"]:checked`);return el?(el.value==='ไม่สามารถประเมินได้'?el.value:Number(el.value)):null;});
-  return {
-    gender:selectedRadio('gender'),ageGroup:selectedRadio('ageGroup'),relationship:selectedRadio('relationship'),
-    ratings,improve:collectGroup('improve'),impressed:collectGroup('impressed'),
-    returnIntent:selectedRadio('returnIntent'),recommendIntent:selectedRadio('recommendIntent'),
-    suggestion:document.querySelector('[name="suggestion"]').value.trim()
-  };
-}
-document.getElementById('surveyForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const form=e.currentTarget;
-  if(!form.reportValidity()) return;
-  const payload=collectPayload();
-  if(payload.ratings.some(v=>v===null)){Swal.fire({icon:'warning',title:'กรุณาประเมินให้ครบ',text:'โปรดเลือกคะแนนให้ครบทั้ง 8 หัวข้อ'});return;}
-  const confirm=await Swal.fire({icon:'question',title:'ยืนยันการส่งแบบประเมิน?',text:'กรุณาตรวจสอบคำตอบก่อนส่งข้อมูล',showCancelButton:true,confirmButtonText:'ยืนยันส่งข้อมูล',cancelButtonText:'กลับไปตรวจสอบ',confirmButtonColor:'#00897B'});
-  if(!confirm.isConfirmed)return;
-  const btn=document.getElementById('submitBtn');showLoading(btn,true);
-  try{
-    const result=await callApi('submit',payload);
-    if(!result || !result.success) throw new Error(result?.message||'ไม่สามารถบันทึกข้อมูลได้');
-    await Swal.fire({icon:'success',title:'ส่งแบบประเมินสำเร็จ',text:'ขอบพระคุณที่สละเวลาให้ความคิดเห็นเพื่อพัฒนาการบริการ',confirmButtonColor:'#00897B'});
-    form.reset();document.querySelectorAll('#surveyForm [id^="improve-comment-"],#surveyForm [id^="impressed-comment-"]').forEach(x=>x.classList.add('hidden'));
-    if(dashboardLoaded) loadDashboard(true);
-    window.scrollTo({top:0,behavior:'smooth'});
-  }catch(err){Swal.fire({icon:'error',title:'เกิดข้อผิดพลาด',text:err.message||'กรุณาลองใหม่อีกครั้ง',confirmButtonColor:'#00897B'});}
-  finally{showLoading(btn,false,'ส่งแบบประเมิน');}
-});
-document.getElementById('resetBtn').addEventListener('click',async e=>{
-  e.preventDefault();const r=await Swal.fire({icon:'warning',title:'ล้างคำตอบทั้งหมด?',text:'ข้อมูลที่กรอกไว้จะถูกล้าง',showCancelButton:true,confirmButtonText:'ล้างคำตอบ',cancelButtonText:'ยกเลิก',confirmButtonColor:'#E57373'});
-  if(r.isConfirmed){document.getElementById('surveyForm').reset();document.querySelectorAll('#surveyForm [id^="improve-comment-"],#surveyForm [id^="impressed-comment-"]').forEach(x=>x.classList.add('hidden'));}
-});
+    if (window.lucide) lucide.createIcons();
+    refreshChoiceStyles();
+  }
 
-function switchView(view){
-  const survey=view==='survey';
-  document.getElementById('surveyView').classList.toggle('hidden-view',!survey);
-  document.getElementById('dashboardView').classList.toggle('hidden-view',survey);
-  document.getElementById('pageTitle').textContent=survey?'แบบประเมินความพึงพอใจ':'ภาพรวมผลประเมิน';
-  document.querySelectorAll('.sidebar-link').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
-  document.querySelectorAll('.mobile-tab').forEach(b=>{b.classList.toggle('text-[#00897B]',b.dataset.view===view);b.classList.toggle('text-slate-400',b.dataset.view!==view);});
-  closeDrawer();
-  if(!survey&&!dashboardLoaded) loadDashboard();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
-const sidebar=document.getElementById('sidebar'),overlay=document.getElementById('drawerOverlay');
-function openDrawer(){sidebar.classList.add('open');overlay.classList.remove('hidden');}
-function closeDrawer(){sidebar.classList.remove('open');overlay.classList.add('hidden');}
-document.getElementById('openDrawer').addEventListener('click',openDrawer);
-document.getElementById('closeDrawer').addEventListener('click',closeDrawer);
-overlay.addEventListener('click',closeDrawer);
-document.getElementById('mobileTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-document.getElementById('refreshDashboard').addEventListener('click',()=>loadDashboard(true));
+  function showStep(index) {
+    currentStep = Math.max(0,Math.min(totalSteps-1,index));
+    $$('.step').forEach((el,i)=>el.classList.toggle('hidden-step',i!==currentStep));
+    $$('.step-dot').forEach((el,i)=>el.classList.toggle('active',i<=currentStep));
+    $('#stepLabel').textContent = `ขั้นตอนที่ ${currentStep+1} จาก ${totalSteps}`;
+    $('#percentLabel').textContent = `${Math.round((currentStep+1)/totalSteps*100)}%`;
+    $('#backBtn').textContent = currentStep===0?'กลับหน้าแรก':'ย้อนกลับ';
+    $('#nextBtn').classList.toggle('hidden-step',currentStep===totalSteps-1);
+    $('#reviewBtn').classList.toggle('hidden-step',currentStep!==totalSteps-1);
+    if(window.lucide)lucide.createIcons();
+  }
 
-function destroyCharts(){chartInstances.forEach(c=>c.destroy());chartInstances=[];}
-function chart(id,type,labels,datasets,opts={}){
-  const el=document.getElementById(id);if(!el)return;
-  const instance=new Chart(el,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:opts.legend??false,position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{family:'Kanit'}}}},scales:type==='doughnut'?{}:{x:{grid:{display:false},ticks:{font:{family:'Kanit',size:10}}},y:{beginAtZero:true,grid:{color:'#edf2f1'},ticks:{precision:0,font:{family:'Kanit',size:10}}}},...opts.options}});
-  chartInstances.push(instance);
-}
-function metricCard(icon,label,value,sub){
- return `<div class="card p-5"><div class="flex justify-between items-start"><div><p class="text-xs text-slate-400">${label}</p><div class="text-3xl font-semibold mt-2 text-[#263238]">${value}</div><p class="text-[11px] text-slate-400 mt-1">${sub}</p></div><div class="w-10 h-10 rounded-xl bg-[#E0F2F1] text-[#00897B] grid place-items-center"><i data-lucide="${icon}" class="w-5"></i></div></div></div>`;
-}
-function listRows(items){return items.map(x=>`<div class="flex items-center justify-between gap-3 py-2 border-b border-slate-50 last:border-0"><span class="text-xs text-slate-500">${x.label}</span><span class="text-sm font-medium text-slate-700">${x.value}</span></div>`).join('');}
-function renderDashboard(d){
- destroyCharts();
- const ratings=d.ratings||[];
- document.getElementById('dashboardContent').innerHTML=`
-  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
-   ${metricCard('users','จำนวนผู้ตอบแบบประเมิน',d.total+' คน','ข้อมูลสะสมทั้งหมด')}
-   ${metricCard('star','คะแนนเฉลี่ยรวม',Number(d.average||0).toFixed(2)+' / 5','เฉพาะรายการที่ให้คะแนน')}
-   ${metricCard('calendar-check','รอบการประเมิน','ครั้งที่ 1','ประจำปี 2570')}
-   ${metricCard('heart-handshake','หน่วยบริการ','สังคมสงเคราะห์','ตึก ศรีสังวาลย์')}
-  </div>
-  <div class="grid xl:grid-cols-5 gap-5 mb-5">
-   <div class="card p-5 xl:col-span-3"><div class="flex justify-between items-center mb-4"><div><h3 class="font-medium">คะแนนเฉลี่ยรายหัวข้อ</h3><p class="text-xs text-slate-400">คะแนนเต็ม 5 คะแนน</p></div><span class="text-xs rounded-full bg-[#E0F2F1] text-[#00796B] px-3 py-1">8 หัวข้อ</span></div><div class="h-[300px]"><canvas id="ratingChart"></canvas></div></div>
-   <div class="card p-5 xl:col-span-2"><h3 class="font-medium mb-1">ข้อมูลผู้ตอบแบบประเมิน</h3><p class="text-xs text-slate-400 mb-3">จำแนกตามเพศ</p><div class="h-[210px]"><canvas id="genderChart"></canvas></div><div class="mt-3">${listRows(d.gender||[])}</div></div>
-  </div>
-  <div class="grid lg:grid-cols-2 gap-5 mb-5">
-   <div class="card p-5"><h3 class="font-medium">ประเด็นที่ควรปรับปรุง</h3><p class="text-xs text-slate-400 mb-4">จำนวนผู้เลือกแต่ละหัวข้อ</p><div class="h-[250px]"><canvas id="improveChart"></canvas></div></div>
-   <div class="card p-5"><h3 class="font-medium">ประเด็นที่ประทับใจ</h3><p class="text-xs text-slate-400 mb-4">จำนวนผู้เลือกแต่ละหัวข้อ</p><div class="h-[250px]"><canvas id="impressedChart"></canvas></div></div>
-  </div>
-  <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-5 mb-5">
-   <div class="card p-5"><h3 class="font-medium mb-3">ช่วงอายุ</h3>${listRows(d.age||[])}</div>
-   <div class="card p-5"><h3 class="font-medium mb-3">ความสัมพันธ์กับผู้ป่วย</h3>${listRows(d.relationship||[])}</div>
-   <div class="card p-5"><h3 class="font-medium mb-3">ความเชื่อมั่นต่อบริการ</h3><p class="text-xs text-slate-400 mt-2">กลับมารับบริการอีก</p>${listRows(d.returnIntent||[])}<p class="text-xs text-slate-400 mt-3">การแนะนำบุคคลอื่น</p>${listRows(d.recommendIntent||[])}</div>
-  </div>
-  <div class="card p-5 overflow-hidden"><h3 class="font-medium mb-1">รายละเอียดคะแนนแต่ละหัวข้อ</h3><p class="text-xs text-slate-400 mb-4">ไม่นับรายการที่เลือกไม่สามารถประเมินได้ในการคำนวณค่าเฉลี่ย</p><div class="overflow-x-auto"><table class="w-full min-w-[620px] text-sm"><thead><tr class="text-left text-xs text-slate-400 border-b"><th class="py-3 pr-3">หัวข้อประเมิน</th><th class="py-3 px-3">คะแนนเฉลี่ย</th><th class="py-3 px-3">จำนวนผู้ให้คะแนน</th><th class="py-3 px-3">ประเมินไม่ได้</th></tr></thead><tbody>${ratings.map(r=>`<tr class="border-b border-slate-50"><td class="py-3 pr-3">${r.question}</td><td class="py-3 px-3"><span class="rounded-lg bg-[#E0F2F1] text-[#00796B] px-2 py-1 font-medium">${Number(r.average||0).toFixed(2)}</span></td><td class="py-3 px-3">${r.rated}</td><td class="py-3 px-3">${r.unable}</td></tr>`).join('')}</tbody></table></div></div>
-  <p class="text-[11px] text-slate-400 text-center mt-5">ข้อมูลแสดงผลจาก Google Sheets · โหลดข้อมูลเมื่อเปิดหน้า Dashboard เท่านั้น</p>`;
- chart('ratingChart','bar',ratings.map(r=>r.question),[{label:'คะแนนเฉลี่ย',data:ratings.map(r=>r.average),backgroundColor:'#4DB6AC',borderRadius:7}],{options:{indexAxis:'y',scales:{x:{min:0,max:5,grid:{color:'#edf2f1'}},y:{grid:{display:false},ticks:{font:{family:'Kanit',size:10}}}}}});
- chart('genderChart','doughnut',(d.gender||[]).map(x=>x.label),[{data:(d.gender||[]).map(x=>x.value),backgroundColor:['#00897B','#B2DFDB'],borderWidth:0}],{legend:true});
- chart('improveChart','bar',(d.improve||[]).map(x=>x.label),[{data:(d.improve||[]).map(x=>x.value),backgroundColor:'#FFB74D',borderRadius:6}],{options:{indexAxis:'y',scales:{x:{beginAtZero:true,ticks:{precision:0}},y:{grid:{display:false},ticks:{font:{family:'Kanit',size:10}}}}}});
- chart('impressedChart','bar',(d.impressed||[]).map(x=>x.label),[{data:(d.impressed||[]).map(x=>x.value),backgroundColor:'#4DB6AC',borderRadius:6}],{options:{indexAxis:'y',scales:{x:{beginAtZero:true,ticks:{precision:0}},y:{grid:{display:false},ticks:{font:{family:'Kanit',size:10}}}}}});
- lucide.createIcons();
-}
-async function loadDashboard(force=false){
- const button=document.getElementById('refreshDashboard');
- if(force)showLoading(button,true);
- try{const result=await callApi('dashboard');if(!result||!result.success)throw new Error(result?.message||'โหลดข้อมูลไม่สำเร็จ');renderDashboard(result);dashboardLoaded=true;}
- catch(err){document.getElementById('dashboardContent').innerHTML=`<div class="card p-8 text-center"><div class="text-rose-400 mb-2"><i data-lucide="wifi-off" class="w-8 h-8 mx-auto"></i></div><p class="font-medium">ไม่สามารถโหลดข้อมูลได้</p><p class="text-xs text-slate-400 mt-1">${err.message}</p><button onclick="loadDashboard(true)" class="btn-soft mt-4 text-sm">ลองอีกครั้ง</button></div>`;lucide.createIcons();Swal.fire({icon:'error',title:'โหลดข้อมูลไม่สำเร็จ',text:err.message,confirmButtonColor:'#00897B'});}
- finally{if(force)showLoading(button,false,'โหลดข้อมูลใหม่');}
-}
-renderFormFields();
-lucide.createIcons();
+  function refreshChoiceStyles() {
+    $$('label.choice').forEach(label => {
+      const input = $('input',label);
+      if(input) label.classList.toggle('selected',input.checked);
+    });
+    $$('.rating-choice').forEach(label => {
+      const input = $('input',label);
+      label.classList.toggle('selected',!!input && input.checked);
+    });
+  }
+
+  function selected(name) {
+    const el = $(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  }
+
+  function validateStep(step) {
+    let missing = [];
+    if(step===0){
+      ['gender','ageGroup','relationship'].forEach(n=>{if(!selected(n))missing.push(n)});
+    } else if(step===1) {
+      if(!selected('serviceUnit'))missing.push('serviceUnit');
+    } else if(step===2) {
+      for(let i=1;i<=8;i++)if(!selected('q'+i))missing.push('q'+i);
+    } else if(step===4) {
+      ['returnService','recommendService'].forEach(n=>{if(!selected(n))missing.push(n)});
+    }
+    if(missing.length){
+      Swal.fire({icon:'warning',title:'กรุณาตอบข้อมูลให้ครบถ้วน',text:'ยังมีรายการที่จำเป็นต้องเลือกก่อนดำเนินการต่อ',confirmButtonColor:'#00897B'});
+      return false;
+    }
+    return true;
+  }
+
+  function getTopicData(group) {
+    return $$(`input[type=checkbox][data-group="${group}"]:checked`).map(el => ({
+      topic: el.dataset.topic,
+      comment: $(`#${el.id}_comment`).value.trim()
+    }));
+  }
+
+  function collectData() {
+    const rate = {};
+    for(let i=1;i<=8;i++)rate['q'+i]=selected('q'+i);
+    return {
+      requestId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'req-'+Date.now()+'-'+Math.random().toString(36).slice(2),
+      gender:selected('gender'), ageGroup:selected('ageGroup'), relationship:selected('relationship'),
+      serviceUnit:selected('serviceUnit'), ratings:rate,
+      improvement:getTopicData('improvement'), impression:getTopicData('impression'),
+      returnService:selected('returnService'), recommendService:selected('recommendService'),
+      suggestions:$('#suggestions').value.trim(), otherComments:$('#otherComments').value.trim()
+    };
+  }
+
+  function confirmSubmit() {
+    const data=collectData();
+    const ratingLabels=questions.map((q,i)=>`<div class="flex justify-between gap-3 text-left py-1 border-b border-slate-100"><span>${i+1}. ${q}</span><b class="shrink-0">${data.ratings['q'+(i+1)]==='N/A'?'N/A':data.ratings['q'+(i+1)]+' คะแนน'}</b></div>`).join('');
+    Swal.fire({
+      title:'ตรวจสอบแบบประเมิน',
+      html:`<div class="text-sm text-left"><p class="mb-2">หน่วยงาน: <b>${escapeHtml(data.serviceUnit)}</b></p><p class="font-medium mb-1">คะแนนความพึงพอใจ</p>${ratingLabels}<p class="mt-3 text-slate-500 text-xs">กรุณาตรวจสอบคำตอบก่อนยืนยันส่งแบบประเมิน</p></div>`,
+      icon:'question',showCancelButton:true,confirmButtonText:'ยืนยันส่งแบบประเมิน',cancelButtonText:'กลับไปแก้ไข',
+      confirmButtonColor:'#00897B',reverseButtons:true
+    }).then(result=>{if(result.isConfirmed)sendData(data)});
+  }
+
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  function sendData(data) {
+    if(sending)return;
+    sending=true;
+    $('#reviewBtn').disabled=true;
+    Swal.fire({title:'กำลังบันทึกข้อมูล',text:'กรุณารอสักครู่',allowOutsideClick:false,allowEscapeKey:false,didOpen:()=>Swal.showLoading()});
+    google.script.run.withSuccessHandler(res=>{
+      sending=false;$('#reviewBtn').disabled=false;
+      if(res && res.success){
+        Swal.close();
+        $('#formShell').classList.add('hidden-step');
+        $('#successResponseId').textContent=res.responseId||'-';
+        $('#success').classList.remove('hidden-step');
+        window.scrollTo({top:0,behavior:'smooth'});
+        if(window.lucide)lucide.createIcons();
+      }else{
+        Swal.fire({icon:'error',title:'บันทึกข้อมูลไม่สำเร็จ',text:(res&&res.message)||'กรุณาลองใหม่อีกครั้ง',confirmButtonColor:'#00897B'});
+      }
+    }).withFailureHandler(err=>{
+      sending=false;$('#reviewBtn').disabled=false;
+      Swal.fire({icon:'error',title:'เกิดข้อผิดพลาด',text:'ไม่สามารถติดต่อระบบบันทึกข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตและลองใหม่',confirmButtonColor:'#00897B'});
+      console.error(err);
+    }).submitResponse(data);
+  }
+
+  function resetForm() {
+    $('#surveyForm').reset();
+    $$('input[type=checkbox][data-group]').forEach(el=>el.closest('.topic-item').querySelector('.topic-comment').classList.add('hidden'));
+    $('#suggestionsCount').textContent='0';$('#otherCount').textContent='0';
+    $('#success').classList.add('hidden-step');$('#welcome').classList.remove('hidden-step');
+    currentStep=0;showStep(0);refreshChoiceStyles();window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  document.addEventListener('DOMContentLoaded',init);
+})();
 </script>
 </body>
 </html>
